@@ -53,7 +53,7 @@ Catalog and search work **without auth and without coordinates**: the frontend s
  "csr":null,"attributes":[],"step":"shop_profile","is_first_checkout_entry":false}
 ```
 
-The validate response (see `tests/fixtures/validate.json`, captured logged out) includes:
+The validate response includes the following (`tests/fixtures/validate.json` is a hand-written, trimmed copy of this shape, so no real efood content is committed):
 - `items[]`: `type` is `product`, or `addon` for the bags fee and the `total_amount` breakdown. Product lines have the same shape as in `/v3/carts`.
 - `metadata.attributes`: `cart_price` (fees included), `products.total_cost`, `items.removed`, `minimum_order_value`.
 - `metadata.messages[].description`: e.g. whether the minimum order value is met.

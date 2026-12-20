@@ -29,7 +29,7 @@ async def test_validate_parses_efood_pricing():
     client = make_client(lambda req: httpx.Response(200, json=VALIDATE))
     v = await client.validate([])
     [item] = v.items
-    assert (item.code, item.quantity, item.total) == ("IT_000000001449", 2, 4.4)
+    assert (item.code, item.quantity, item.total) == ("IT_TEST_0001", 2, 4.4)
     assert [f.tag for f in v.fees] == ["bags"]
     assert not v.fees[0].title.endswith(">")  # the web UI's link arrow is stripped
     assert (v.products_total, v.cart_total) == (4.4, 4.5)
@@ -71,14 +71,14 @@ def efood(monkeypatch):
     state = State()
     state._client = make_client(handler)
     state._settings = state._client.settings  # never read the real .env
-    state.remember([Product(code="IT_000000001449", name="x", price=2.2, original_price=2.2, max_quantity=15)])
+    state.remember([Product(code="IT_TEST_0001", name="x", price=2.2, original_price=2.2, max_quantity=15)])
     monkeypatch.setattr(server, "state", state)
     return calls
 
 
 async def test_first_change_deletes_old_cart_then_builds_on_saved_one(efood):
-    await server.update_cart([CartChange(product_code="IT_000000001449", quantity=2)])
-    await server.update_cart([CartChange(product_code="IT_000000001449", quantity=3)])
+    await server.update_cart([CartChange(product_code="IT_TEST_0001", quantity=2)])
+    await server.update_cart([CartChange(product_code="IT_TEST_0001", quantity=3)])
     assert [path for path, _ in efood] == [
         "/v3/carts/delete",  # first change of the session: start from empty, no read needed
         "/v4/order/validate",
@@ -88,13 +88,13 @@ async def test_first_change_deletes_old_cart_then_builds_on_saved_one(efood):
     assert efood[0][1] == {"shop_id": 2638010}
     first, second = efood[1][1], efood[3][1]
     assert first["restaurant_id"] == 2638010
-    assert [(p["product_id"], p["quantity"]) for p in second["products"]] == [("IT_000000001449", 3)]
+    assert [(p["product_id"], p["quantity"]) for p in second["products"]] == [("IT_TEST_0001", 3)]
     assert second["products"][0]["uuid"] == VALIDATE["data"]["items"][0]["attributes"]["uuid"]
 
 
 async def test_removing_last_item_deletes_instead_of_validating(efood):
-    await server.update_cart([CartChange(product_code="IT_000000001449", quantity=2)])
-    result = await server.update_cart([CartChange(product_code="IT_000000001449", quantity=0)])
+    await server.update_cart([CartChange(product_code="IT_TEST_0001", quantity=2)])
+    result = await server.update_cart([CartChange(product_code="IT_TEST_0001", quantity=0)])
     assert result["items"] == []
     assert efood[-1][0] == "/v3/carts/delete"
 

@@ -13,4 +13,4 @@ wheels/
 .env
 
 knowledge_base.json
-exampleorder.txt
+/exampleorder.txt

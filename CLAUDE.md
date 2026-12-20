@@ -69,7 +69,7 @@ How the tools use this:
 
 Still unknown: what `items.removed` entries look like. `www.e-food.gr/api/carts/retrieve` is the web app's own cookie-auth backend route (it used a different shop id) and isn't needed. Don't guess the unknowns: ask the user.
 
-## Input characteristics (see `exampleorder.txt`)
+## Input characteristics (see `examples/exampleorder.txt`)
 
 Greek free-form lines like `- N x <description>`. They include:
 - names that don't match the store ("φρυγανιές τριμμα")

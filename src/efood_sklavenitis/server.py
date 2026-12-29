@@ -25,6 +25,20 @@ log = logging.getLogger(__name__)
 INSTRUCTIONS = """\
 Orders groceries from the Sklavenitis store on efood (and only that store).
 
+If the user sends a PHOTO of a shopping list (usually handwritten), turn it into text first:
+a. Call get_knowledge_base: it may say how this person writes certain items (abbreviations,
+   words you misread before).
+b. Transcribe it as one "- N x <item>" line per item. Keep the writer's own words; don't turn them
+   into store product names yet (that is the search step's job). No quantity written = 1. Keep
+   notes on the line, e.g. "(χωρίς γλουτένη αν έχει)". Mark any word you can't read confidently
+   with "(?)" and give your best guess, plus an alternative if there is one. Leave out crossed-out
+   lines and anything that isn't a grocery item, and say that you did.
+c. Show the transcription and WAIT for the user to confirm or correct it. Do not search or touch
+   the cart before that.
+d. When the user corrects how this person writes something (e.g. "γαλ." means γάλα), save it with
+   save_knowledge (term = how it is written) so the next photo is read right.
+e. Then run the workflow below on the confirmed text (step 0 has already been done).
+
 Workflow for a shopping list (usually Greek, free-form, e.g. "- 2 x digestive με μαύρη σοκολάτα"):
 0. First call get_knowledge_base: it holds what the user taught you in past sessions about items
    that are hard to find (where they are, or what to order instead). Follow it over your own guesses.
@@ -274,7 +288,8 @@ def knowledge_base_resource() -> list[dict[str, Any]]:
 async def get_knowledge_base() -> dict[str, Any]:
     """All saved knowledge: shopping-list terms mapped to where to find them / what to order instead.
 
-    Same content as the efood://knowledge-base resource.
+    Call this first for any shopping list, typed or a photo. For a photo, transcribe it and get
+    the user's confirmation before searching. Same content as the efood://knowledge-base resource.
     """
     return {"entries": _knowledge_json()}
 

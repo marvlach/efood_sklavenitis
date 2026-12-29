@@ -104,7 +104,11 @@ claude mcp add efood-sklavenitis -- uv --directory /path/to/efood_sklavenitis ru
 
 ## Usage
 
-Paste a shopping list and ask the assistant to order it. A typical run:
+Paste a shopping list, or a **photo of a handwritten one** (paste or drag the image into the chat), and ask the assistant to order it.
+
+With a photo, the assistant first types the list out, one line per item. It marks words it couldn't read with `(?)` and waits for you to correct the text before searching anything. When you explain how something is written (e.g. "γαλ." means γάλα), it remembers that for the next photo. The server has no OCR of its own: the chat app's model reads the handwriting.
+
+A typical run:
 
 1. It reads the knowledge base, then searches each line.
 2. It asks you to choose when a brand is missing or sizes differ ("ΠΑΠΑΔΟΠΟΥΛΟΥ or McVITIE'S digestive?").
